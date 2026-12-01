@@ -58,7 +58,7 @@ class Persoon(EntityBase):
     fractie_zetel_persoon: list[FractieZetelPersoon] | None = Field(
         default=None, alias="FractieZetelPersoon"
     )
-    persoon_contactinformatie: list[PersoonContactinformatie] | None = Field(
+    persoon_contactinformatie: list[PersoonContactInformatie] | None = Field(
         default=None, alias="PersoonContactinformatie"
     )
     persoon_geschenk: list[PersoonGeschenk] | None = Field(default=None, alias="PersoonGeschenk")
@@ -73,8 +73,8 @@ class Persoon(EntityBase):
     toegezegd_aan: list[ToegezegdAan] | None = Field(default=None, alias="ToegezegdAan")
 
 
-class PersoonContactinformatie(EntityBase):
-    """OData entity type ``PersoonContactinformatie``."""
+class PersoonContactInformatie(EntityBase):
+    """OData entity type ``PersoonContactInformatie``."""
 
     id: UUID = Field(alias="Id")
     soort: str | None = Field(default=None, alias="Soort")
@@ -83,8 +83,10 @@ class PersoonContactinformatie(EntityBase):
     api_gewijzigd_op: datetime | None = Field(default=None, alias="ApiGewijzigdOp")
     verwijderd: bool | None = Field(default=None, alias="Verwijderd")
     persoon__id: UUID | None = Field(default=None, alias="Persoon_Id")
-    gewicht: int | None = Field(default=None, alias="Gewicht")
     persoon: Persoon | None = Field(default=None, alias="Persoon")
+
+
+PersoonContactinformatie = PersoonContactInformatie
 
 
 class PersoonGeschenk(EntityBase):
@@ -107,8 +109,8 @@ class PersoonLoopbaan(EntityBase):
     id: UUID = Field(alias="Id")
     functie: str | None = Field(default=None, alias="Functie")
     werkgever: str | None = Field(default=None, alias="Werkgever")
-    omschrijving_nl: str | None = Field(default=None, alias="OmschrijvingNl")
-    omschrijving_en: str | None = Field(default=None, alias="OmschrijvingEn")
+    omschrijving_nl: str | None = Field(default=None, alias="OmschrijvingNL")
+    omschrijving_en: str | None = Field(default=None, alias="OmschrijvingEN")
     plaats: str | None = Field(default=None, alias="Plaats")
     van: str | None = Field(default=None, alias="Van")
     tot_en_met: str | None = Field(default=None, alias="TotEnMet")
@@ -116,7 +118,7 @@ class PersoonLoopbaan(EntityBase):
     api_gewijzigd_op: datetime | None = Field(default=None, alias="ApiGewijzigdOp")
     verwijderd: bool | None = Field(default=None, alias="Verwijderd")
     persoon__id: UUID | None = Field(default=None, alias="Persoon_Id")
-    gewicht: int | None = Field(default=None, alias="Gewicht")
+    volgorde: int | None = Field(default=None, alias="Volgorde")
     persoon: Persoon | None = Field(default=None, alias="Persoon")
 
 
@@ -124,17 +126,17 @@ class PersoonNevenfunctie(EntityBase):
     """OData entity type ``PersoonNevenfunctie``."""
 
     id: UUID = Field(alias="Id")
-    persoon_id: UUID | None = Field(default=None, alias="PersoonId")
+    persoon__id: UUID | None = Field(default=None, alias="Persoon_Id")
     omschrijving: str | None = Field(default=None, alias="Omschrijving")
-    periode_van: str | None = Field(default=None, alias="PeriodeVan")
-    periode_tot_en_met: str | None = Field(default=None, alias="PeriodeTotEnMet")
-    is_actief: bool | None = Field(default=None, alias="IsActief")
-    vergoeding_soort: str | None = Field(default=None, alias="VergoedingSoort")
-    vergoeding_toelichting: str | None = Field(default=None, alias="VergoedingToelichting")
+    van: str | None = Field(default=None, alias="Van")
+    tot_en_met: str | None = Field(default=None, alias="TotEnMet")
+    actief: bool | None = Field(default=None, alias="Actief")
+    soort: str | None = Field(default=None, alias="Soort")
+    toelichting: str | None = Field(default=None, alias="Toelichting")
     gewijzigd_op: datetime | None = Field(default=None, alias="GewijzigdOp")
     api_gewijzigd_op: datetime | None = Field(default=None, alias="ApiGewijzigdOp")
     verwijderd: bool | None = Field(default=None, alias="Verwijderd")
-    gewicht: int | None = Field(default=None, alias="Gewicht")
+    volgorde: int | None = Field(default=None, alias="Volgorde")
     persoon: Persoon | None = Field(default=None, alias="Persoon")
     persoon_nevenfunctie_inkomsten: list[PersoonNevenfunctieInkomsten] | None = Field(
         default=None, alias="PersoonNevenfunctieInkomsten"
@@ -167,8 +169,8 @@ class PersoonOnderwijs(EntityBase):
     """OData entity type ``PersoonOnderwijs``."""
 
     id: UUID = Field(alias="Id")
-    opleiding_nl: str | None = Field(default=None, alias="OpleidingNl")
-    opleiding_en: str | None = Field(default=None, alias="OpleidingEn")
+    opleiding_nl: str | None = Field(default=None, alias="OpleidingNL")
+    opleiding_en: str | None = Field(default=None, alias="OpleidingEN")
     instelling: str | None = Field(default=None, alias="Instelling")
     plaats: str | None = Field(default=None, alias="Plaats")
     van: str | None = Field(default=None, alias="Van")
@@ -177,7 +179,7 @@ class PersoonOnderwijs(EntityBase):
     api_gewijzigd_op: datetime | None = Field(default=None, alias="ApiGewijzigdOp")
     verwijderd: bool | None = Field(default=None, alias="Verwijderd")
     persoon__id: UUID | None = Field(default=None, alias="Persoon_Id")
-    gewicht: int | None = Field(default=None, alias="Gewicht")
+    volgorde: int | None = Field(default=None, alias="Volgorde")
     persoon: Persoon | None = Field(default=None, alias="Persoon")
 
 
@@ -194,5 +196,5 @@ class PersoonReis(EntityBase):
     api_gewijzigd_op: datetime | None = Field(default=None, alias="ApiGewijzigdOp")
     verwijderd: bool | None = Field(default=None, alias="Verwijderd")
     persoon__id: UUID | None = Field(default=None, alias="Persoon_Id")
-    gewicht: int | None = Field(default=None, alias="Gewicht")
+    volgorde: int | None = Field(default=None, alias="Volgorde")
     persoon: Persoon | None = Field(default=None, alias="Persoon")

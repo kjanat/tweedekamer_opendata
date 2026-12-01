@@ -7,7 +7,7 @@ import pytest
 
 from tweedekamer import Client, SyncFeedClient
 
-ODATA_BASE = "https://gegevensmagazijn.tweedekamer.nl/OData/v4/2.0"
+ODATA_BASE = "https://gegevensmagazijn.tweedekamer.nl/OData/v5"
 SYNCFEED_BASE = "https://gegevensmagazijn.tweedekamer.nl/SyncFeed/2.0"
 
 

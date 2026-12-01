@@ -45,7 +45,7 @@ with Client() as client:
     moties = (
         client.zaken.exclude_deleted()
         .filter("Soort eq 'Motie'")
-        .order_by("GestartOp", desc=True)
+        .order_by("Datum", desc=True)
         .top(5)
         .all()
     )

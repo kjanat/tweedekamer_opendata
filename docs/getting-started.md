@@ -28,7 +28,7 @@ with Client() as client:
 
 ```python
 Client(
-    base_url="https://gegevensmagazijn.tweedekamer.nl/OData/v4/2.0",
+    base_url="https://gegevensmagazijn.tweedekamer.nl/OData/v5",
     timeout=60.0,
     user_agent="my-app/1.0",
     metadata_level="none",  # none | minimal | full
@@ -63,7 +63,7 @@ mps = (
 moties = (
     client.zaken.exclude_deleted()
     .filter("Soort eq 'Motie'")
-    .order_by("GestartOp", desc=True)
+    .order_by("Datum", desc=True)
     .top(25)
     .all()
 )
@@ -83,7 +83,7 @@ from uuid import UUID
 
 zaak = client.zaken.get(
     UUID("…"),
-    expand=["ZaakActor($filter=Relatie eq 'Indiener')"],
+    expand=["ZaakActor($filter=Rol eq 'Indiener')"],
 )
 ```
 

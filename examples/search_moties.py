@@ -8,8 +8,8 @@ def main() -> None:
         moties = (
             client.zaken.exclude_deleted()
             .filter("Soort eq 'Motie'")
-            .order_by("GestartOp", desc=True)
-            .select("Id", "Nummer", "Titel", "GestartOp", "Status")
+            .order_by("Datum", desc=True)
+            .select("Id", "Nummer", "Titel", "Datum")
             .top(10)
             .all()
         )
@@ -18,7 +18,7 @@ def main() -> None:
         print(f"Showing {len(moties)} recent moties (total matching: {total})")
         for zaak in moties:
             title = (zaak.titel or "")[:80]
-            print(f"{zaak.nummer}  {zaak.gestart_op}  {title}")
+            print(f"{zaak.nummer}  {zaak.datum}  {title}")
 
 
 if __name__ == "__main__":

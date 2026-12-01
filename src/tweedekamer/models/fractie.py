@@ -56,7 +56,6 @@ class FractieZetel(EntityBase):
     """OData entity type ``FractieZetel``."""
 
     id: UUID = Field(alias="Id")
-    gewicht: int | None = Field(default=None, alias="Gewicht")
     fractie__id: UUID | None = Field(default=None, alias="Fractie_Id")
     gewijzigd_op: datetime | None = Field(default=None, alias="GewijzigdOp")
     api_gewijzigd_op: datetime | None = Field(default=None, alias="ApiGewijzigdOp")
