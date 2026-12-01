@@ -157,3 +157,52 @@ def test_iterate_preserves_content_on_subsequent_pages():
         "internal",
     ]
     assert route.calls[1].request.url.params["skiptoken"] == "99"
+
+
+def _resume_feed() -> bytes:
+    return SAMPLE_FEED.replace(
+        b'rel="next"',
+        b'rel="resume"',
+    )
+
+
+def _entry_next_feed() -> bytes:
+    feed = SAMPLE_FEED.replace(
+        b'<link rel="next" href="https://gegevensmagazijn.tweedekamer.nl/SyncFeed/2.0/Feed?skiptoken=99&amp;category=Persoon" />',
+        b"",
+    )
+    needle = b'<category term="persoon" />'
+    insert = (
+        b'<category term="persoon" />'
+        b'<link rel="next" href="https://gegevensmagazijn.tweedekamer.nl/SyncFeed/2.0/Feed?skiptoken=99&amp;category=Persoon" />'
+    )
+    assert needle in feed
+    return feed.replace(needle, insert, 1)
+
+
+def test_parse_resume_page():
+    page = parse_feed(_resume_feed())
+    assert page.entries
+    assert page.next_link is None
+    assert page.skip_token is None
+    assert page.caught_up is True
+    assert page.resume_link is not None
+    assert page.resume_token == "99"
+
+
+def test_parse_entry_level_next_link():
+    page = parse_feed(_entry_next_feed())
+    assert page.caught_up is False
+    assert page.skip_token == "99"
+    assert page.next_link is not None
+    assert "skiptoken=99" in page.next_link
+
+
+@respx.mock
+def test_iterate_stops_on_resume_page():
+    route = respx.get(url__regex=r".*/Feed.*")
+    route.mock(return_value=httpx.Response(200, content=_resume_feed()))
+    with SyncFeedClient() as client:
+        entries = list(client.iterate(category="Persoon"))
+    assert len(entries) == 1
+    assert route.call_count == 1

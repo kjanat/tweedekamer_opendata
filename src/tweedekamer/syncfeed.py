@@ -34,6 +34,15 @@ NS = {
 ContentMode = Literal["internal", "external"]
 
 
+def _skiptoken_from_url(url: str | None) -> str | None:
+    """Extract a ``skiptoken`` query value from a SyncFeed continuation URL."""
+    if not url:
+        return None
+    query = parse_qs(urlparse(url).query)
+    tokens = query.get("skiptoken") or query.get("skipToken")
+    return tokens[0] if tokens else None
+
+
 def _local(tag: str) -> str:
     if "}" in tag:
         return tag.rsplit("}", 1)[-1]
@@ -125,15 +134,30 @@ class FeedPage:
     self_link: str | None
     next_link: str | None
     entries: list[FeedEntry]
+    resume_link: str | None = None
 
     @property
     def skip_token(self) -> str | None:
-        """Extract ``skiptoken`` from the next-page link, if present."""
-        if not self.next_link:
-            return None
-        query = parse_qs(urlparse(self.next_link).query)
-        tokens = query.get("skiptoken") or query.get("skipToken")
-        return tokens[0] if tokens else None
+        """Extract ``skiptoken`` from the next-page link, if present.
+
+        This is only set when there is another page to fetch now. A caught-up
+        feed advertises its cursor on :attr:`resume_link` / :attr:`resume_token`
+        instead, so a ``while page.skip_token`` loop will terminate.
+        """
+        return _skiptoken_from_url(self.next_link)
+
+    @property
+    def resume_token(self) -> str | None:
+        """Extract ``skiptoken`` from the ``rel="resume"`` link, if present.
+
+        Store this to poll the same category later for new changes.
+        """
+        return _skiptoken_from_url(self.resume_link)
+
+    @property
+    def caught_up(self) -> bool:
+        """True when the service advertised a resume cursor and no next page."""
+        return self.resume_link is not None and self.next_link is None
 
 
 def _parse_datetime(value: str | None) -> datetime | None:
@@ -202,12 +226,21 @@ def parse_feed(xml_bytes: bytes) -> FeedPage:
             )
         )
 
+    feed_next = find_link("next")
+    if feed_next is None:
+        # Official next links often sit on the last entry, not the feed itself.
+        for entry in reversed(entries):
+            if entry.next_link:
+                feed_next = entry.next_link
+                break
+
     return FeedPage(
         title=find_text("atom:title"),
         updated=_parse_datetime(find_text("atom:updated")),
         self_link=find_link("self"),
-        next_link=find_link("next"),
+        next_link=feed_next,
         entries=entries,
+        resume_link=find_link("resume"),
     )
 
 
@@ -354,7 +387,9 @@ class SyncFeedClient:
         while True:
             pages += 1
             yield from page.entries
-            if not page.next_link:
+            # Terminal and caught-up pages have no next link (they may have
+            # rel="resume" instead). Stop so we do not re-fetch forever.
+            if page.caught_up or not page.next_link:
                 break
             if max_pages is not None and pages >= max_pages:
                 break
