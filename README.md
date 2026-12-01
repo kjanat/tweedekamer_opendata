@@ -57,7 +57,7 @@ with Client() as client:
 from tweedekamer import SyncFeedClient
 
 with SyncFeedClient() as feed:
-    page = feed.fetch(category="Zaak")
+    page = feed.fetch(category="Zaak", content="internal")
     for entry in page.entries:
         print(entry.updated, entry.payload.get("nummer"))
     # continue later with page.skip_token

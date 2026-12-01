@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import datetime
 from types import TracebackType
-from typing import Any
+from typing import Any, Literal
 from urllib.parse import parse_qs, urlparse
 from uuid import UUID
 
@@ -21,6 +21,7 @@ from tweedekamer._http import (
 )
 from tweedekamer._security import assert_url_allowed, parse_xml, require_entity_id
 from tweedekamer._version import __version__
+from tweedekamer.exceptions import QueryError
 
 ATOM_NS = "http://www.w3.org/2005/Atom"
 TK_NS = "http://www.tweedekamer.nl/xsd/tkData/v1-0"
@@ -29,6 +30,8 @@ NS = {
     "atom": ATOM_NS,
     "tk": TK_NS,
 }
+
+ContentMode = Literal["internal", "external"]
 
 
 def _local(tag: str) -> str:
@@ -258,18 +261,27 @@ class SyncFeedClient:
         *,
         category: str | None = None,
         skiptoken: str | None = None,
+        content: ContentMode | None = None,
     ) -> FeedPage:
         """Fetch one page of the change feed.
 
         Args:
-            category: Optional entity category filter (e.g. ``\"Zaak\"``, ``\"Persoon\"``).
+            category: Optional entity category filter (e.g. ``"Zaak"``, ``"Persoon"``).
             skiptoken: Continuation token from a previous page's ``skip_token``.
+            content: ``"internal"`` embeds each entity's XML in the Atom entry
+                (avoids a follow-up ``/Entiteiten/{id}`` request). ``"external"``
+                leaves payloads on the entity URL. ``None`` omits the parameter
+                and uses the service default (external).
         """
         params: dict[str, str] = {}
         if category:
             params["category"] = category
         if skiptoken:
             params["skiptoken"] = skiptoken
+        if content is not None:
+            if content not in ("internal", "external"):
+                raise QueryError(f"content must be 'internal' or 'external', got {content!r}")
+            params["content"] = content
 
         response = self._http.get(f"{self.base_url}/Feed", params=params or None)
         raise_for_status(response)
@@ -324,6 +336,7 @@ class SyncFeedClient:
         *,
         category: str | None = None,
         skiptoken: str | None = None,
+        content: ContentMode | None = None,
         max_pages: int | None = None,
     ):
         """Yield :class:`FeedEntry` items across pages.
@@ -331,10 +344,13 @@ class SyncFeedClient:
         Args:
             category: Optional category filter.
             skiptoken: Start token.
+            content: Passed through to every :meth:`fetch` page. Prefer this over
+                following ``next_link`` blindly, because the service often omits
+                ``content`` from continuation URLs.
             max_pages: Stop after this many feed pages (``None`` = unlimited).
         """
         pages = 0
-        page = self.fetch(category=category, skiptoken=skiptoken)
+        page = self.fetch(category=category, skiptoken=skiptoken, content=content)
         while True:
             pages += 1
             yield from page.entries
@@ -342,4 +358,9 @@ class SyncFeedClient:
                 break
             if max_pages is not None and pages >= max_pages:
                 break
-            page = self.fetch_url(page.next_link)
+            # The official next href often drops ``content=``; re-fetch by token
+            # so the chosen content mode is preserved across pages.
+            if page.skip_token is not None:
+                page = self.fetch(category=category, skiptoken=page.skip_token, content=content)
+            else:
+                page = self.fetch_url(page.next_link)

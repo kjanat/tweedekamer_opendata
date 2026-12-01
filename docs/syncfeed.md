@@ -16,7 +16,7 @@ Use SyncFeed when you want to **synchronise** (part of) the Gegevensmagazijn int
 from tweedekamer import SyncFeedClient
 
 with SyncFeedClient() as feed:
-    page = feed.fetch(category="Zaak")
+    page = feed.fetch(category="Zaak", content="internal")
     print(page.title, len(page.entries))
     print("continue with", page.skip_token)
 ```
@@ -27,6 +27,7 @@ with SyncFeedClient() as feed:
 | --- | --- |
 | `category` | Limit to one entity kind (e.g. `Persoon`, `Zaak`, `Document`) |
 | `skiptoken` | Continuation token from a previous `FeedPage.skip_token` |
+| `content` | `"internal"` embeds entity XML in the feed; `"external"` (the service default) leaves it on `/Entiteiten/{id}` |
 
 ## Entries
 
@@ -49,7 +50,7 @@ for entry in page.entries:
 ```python
 token = None
 while True:
-    page = feed.fetch(category="Document", skiptoken=token)
+    page = feed.fetch(category="Document", skiptoken=token, content="internal")
     for entry in page.entries:
         upsert(entry)
     if not page.skip_token:
@@ -60,7 +61,7 @@ while True:
 Or:
 
 ```python
-for entry in feed.iterate(category="Document", max_pages=10):
+for entry in feed.iterate(category="Document", content="internal", max_pages=10):
     upsert(entry)
 ```
 
