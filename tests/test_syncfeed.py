@@ -5,9 +5,10 @@ from __future__ import annotations
 from pathlib import Path
 
 import httpx
+import pytest
 import respx
 
-from tweedekamer import SyncFeedClient
+from tweedekamer import QueryError, SyncFeedClient
 from tweedekamer.syncfeed import parse_feed
 
 SYNCFEED = "https://gegevensmagazijn.tweedekamer.nl/SyncFeed/2.0"
@@ -104,3 +105,55 @@ def test_iterate_max_pages():
     with SyncFeedClient() as client:
         entries = list(client.iterate(category="Persoon", max_pages=2))
     assert len(entries) == 2
+
+
+@respx.mock
+def test_fetch_content_internal():
+    respx.get(f"{SYNCFEED}/Feed").mock(return_value=httpx.Response(200, content=SAMPLE_FEED))
+    with SyncFeedClient() as client:
+        client.fetch(category="Persoon", content="internal")
+    params = respx.calls.last.request.url.params
+    assert params["category"] == "Persoon"
+    assert params["content"] == "internal"
+
+
+@respx.mock
+def test_fetch_content_external():
+    respx.get(f"{SYNCFEED}/Feed").mock(return_value=httpx.Response(200, content=SAMPLE_FEED))
+    with SyncFeedClient() as client:
+        client.fetch(content="external")
+    assert respx.calls.last.request.url.params["content"] == "external"
+
+
+@respx.mock
+def test_fetch_omits_content_by_default():
+    respx.get(f"{SYNCFEED}/Feed").mock(return_value=httpx.Response(200, content=SAMPLE_FEED))
+    with SyncFeedClient() as client:
+        client.fetch(category="Persoon")
+    assert "content" not in respx.calls.last.request.url.params
+
+
+def test_fetch_rejects_invalid_content():
+    with SyncFeedClient() as client, pytest.raises(QueryError, match="internal"):
+        client.fetch(content="inline")  # type: ignore[arg-type]
+
+
+@respx.mock
+def test_iterate_preserves_content_on_subsequent_pages():
+    page1 = SAMPLE_FEED
+    page2 = SAMPLE_FEED.replace(b'rel="next"', b'rel="prev"').replace(
+        b"Savornin Lohman", b"Second Person"
+    )
+    route = respx.get(url__regex=r".*/Feed.*")
+    route.side_effect = [
+        httpx.Response(200, content=page1),
+        httpx.Response(200, content=page2),
+    ]
+    with SyncFeedClient() as client:
+        entries = list(client.iterate(category="Persoon", content="internal", max_pages=2))
+    assert len(entries) == 2
+    assert [call.request.url.params["content"] for call in route.calls] == [
+        "internal",
+        "internal",
+    ]
+    assert route.calls[1].request.url.params["skiptoken"] == "99"

@@ -5,7 +5,7 @@ from tweedekamer import SyncFeedClient
 
 def main() -> None:
     with SyncFeedClient() as feed:
-        page = feed.fetch(category="Zaak")
+        page = feed.fetch(category="Zaak", content="internal")
         print(f"Title: {page.title}")
         print(f"Entries: {len(page.entries)}")
         print(f"Next skiptoken: {page.skip_token}")
