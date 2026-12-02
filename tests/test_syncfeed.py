@@ -157,3 +157,121 @@ def test_iterate_preserves_content_on_subsequent_pages():
         "internal",
     ]
     assert route.calls[1].request.url.params["skiptoken"] == "99"
+
+
+def _resume_feed() -> bytes:
+    return SAMPLE_FEED.replace(
+        b'rel="next"',
+        b'rel="resume"',
+    )
+
+
+def _entry_next_feed() -> bytes:
+    feed = SAMPLE_FEED.replace(
+        b'<link rel="next" href="https://gegevensmagazijn.tweedekamer.nl/SyncFeed/2.0/Feed?skiptoken=99&amp;category=Persoon" />',
+        b"",
+    )
+    needle = b'<category term="persoon" />'
+    insert = (
+        b'<category term="persoon" />'
+        b'<link rel="next" href="https://gegevensmagazijn.tweedekamer.nl/SyncFeed/2.0/Feed?skiptoken=99&amp;category=Persoon" />'
+    )
+    assert needle in feed
+    return feed.replace(needle, insert, 1)
+
+
+def _resume_feed_with_stale_entry_next() -> bytes:
+    """Terminal resume page whose earlier entry still carries a leftover next link."""
+    return b"""<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:tk="http://www.tweedekamer.nl/xsd/tkData/v1-0">
+  <title>Gegevensmagazijn SyncFeed (category: Persoon)</title>
+  <link rel="self" href="https://gegevensmagazijn.tweedekamer.nl/SyncFeed/2.0/Feed?category=Persoon" />
+  <link rel="resume" href="https://gegevensmagazijn.tweedekamer.nl/SyncFeed/2.0/Feed?skiptoken=2&amp;category=Persoon" />
+  <updated>2026-07-19T12:00:00Z</updated>
+  <id>https://gegevensmagazijn.tweedekamer.nl/SyncFeed/2.0/Feed?category=Persoon</id>
+  <entry>
+    <title>aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa</title>
+    <id>https://gegevensmagazijn.tweedekamer.nl/SyncFeed/2.0/Entiteiten/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa</id>
+    <updated>2023-08-29T11:10:11.0962032Z</updated>
+    <category term="persoon" />
+    <link rel="next" href="https://gegevensmagazijn.tweedekamer.nl/SyncFeed/2.0/Feed?skiptoken=1&amp;category=Persoon" />
+    <content type="application/xml">
+      <persoon xmlns="http://www.tweedekamer.nl/xsd/tkData/v1-0"
+               xmlns:tk="http://www.tweedekamer.nl/xsd/tkData/v1-0"
+               xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+               id="aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"
+               tk:bijgewerkt="2023-08-29T11:09:44Z"
+               tk:verwijderd="false">
+        <nummer>1</nummer>
+        <achternaam>Eerste</achternaam>
+      </persoon>
+    </content>
+  </entry>
+  <entry>
+    <title>bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb</title>
+    <id>https://gegevensmagazijn.tweedekamer.nl/SyncFeed/2.0/Entiteiten/bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb</id>
+    <updated>2023-08-29T11:11:11.0962032Z</updated>
+    <category term="persoon" />
+    <content type="application/xml">
+      <persoon xmlns="http://www.tweedekamer.nl/xsd/tkData/v1-0"
+               xmlns:tk="http://www.tweedekamer.nl/xsd/tkData/v1-0"
+               xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+               id="bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"
+               tk:bijgewerkt="2023-08-29T11:10:44Z"
+               tk:verwijderd="false">
+        <nummer>2</nummer>
+        <achternaam>Tweede</achternaam>
+      </persoon>
+    </content>
+  </entry>
+</feed>
+"""
+
+
+def test_parse_resume_page():
+    page = parse_feed(_resume_feed())
+    assert page.entries
+    assert page.next_link is None
+    assert page.skip_token is None
+    assert page.caught_up is True
+    assert page.resume_link is not None
+    assert page.resume_token == "99"
+
+
+def test_parse_entry_level_next_link():
+    page = parse_feed(_entry_next_feed())
+    assert page.caught_up is False
+    assert page.skip_token == "99"
+    assert page.next_link is not None
+    assert "skiptoken=99" in page.next_link
+
+
+def test_parse_ignores_next_link_on_earlier_entry():
+    page = parse_feed(_resume_feed_with_stale_entry_next())
+    assert len(page.entries) == 2
+    assert page.entries[0].next_link is not None
+    assert page.entries[1].next_link is None
+    assert page.next_link is None
+    assert page.skip_token is None
+    assert page.caught_up is True
+    assert page.resume_token == "2"
+
+
+@respx.mock
+def test_iterate_stops_when_earlier_entry_has_stale_next():
+    route = respx.get(url__regex=r".*/Feed.*")
+    route.mock(return_value=httpx.Response(200, content=_resume_feed_with_stale_entry_next()))
+    with SyncFeedClient() as client:
+        entries = list(client.iterate(category="Persoon"))
+    assert len(entries) == 2
+    assert route.call_count == 1
+
+
+@respx.mock
+def test_iterate_stops_on_resume_page():
+    route = respx.get(url__regex=r".*/Feed.*")
+    route.mock(return_value=httpx.Response(200, content=_resume_feed()))
+    with SyncFeedClient() as client:
+        entries = list(client.iterate(category="Persoon"))
+    assert len(entries) == 1
+    assert route.call_count == 1

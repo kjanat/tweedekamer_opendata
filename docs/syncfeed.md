@@ -53,10 +53,17 @@ while True:
     page = feed.fetch(category="Document", skiptoken=token, content="internal")
     for entry in page.entries:
         upsert(entry)
-    if not page.skip_token:
+    if page.caught_up or not page.skip_token:
+        # Persist page.resume_token (when present) to poll for later changes.
         break
     token = page.skip_token
 ```
+
+A last page may include Atom ``rel="resume"`` instead of ``rel="next"``. In that
+case ``FeedPage.caught_up`` is true, ``skip_token`` is ``None`` (so a sync loop
+stops), and ``resume_token`` is the cursor to store for the next incremental run.
+If the service puts ``rel="next"`` on the last entry rather than the feed,
+``skip_token`` is still populated.
 
 Or:
 

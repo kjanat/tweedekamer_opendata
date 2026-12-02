@@ -33,5 +33,12 @@ def test_live_personen():
 def test_live_syncfeed():
     with SyncFeedClient() as feed:
         page = feed.fetch(category="Fractie")
-    assert page.entries
-    assert page.skip_token or page.next_link
+        assert page.entries
+        # A small category may fit in a single page and only advertise
+        # rel="resume" (caught up) rather than rel="next". iterate() must
+        # still terminate instead of waiting for a next link.
+        entries = list(feed.iterate(category="Fractie", max_pages=3))
+    assert entries
+    # If this was a terminal page, there is no next-page token.
+    if page.next_link is None:
+        assert page.skip_token is None
