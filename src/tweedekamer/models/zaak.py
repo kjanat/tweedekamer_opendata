@@ -8,7 +8,7 @@ from uuid import UUID
 
 from pydantic import Field
 
-from tweedekamer.models.base import EntityBase
+from tweedekamer.models.base import CoercedStr, EntityBase
 
 if TYPE_CHECKING:
     from tweedekamer.models.activiteit import Activiteit  # noqa: F401
@@ -32,7 +32,7 @@ class Zaak(EntityBase):
     alias: str | None = Field(default=None, alias="Alias")
     onderwerp: str | None = Field(default=None, alias="Onderwerp")
     datum: datetime | None = Field(default=None, alias="Datum")
-    kamer: str | None = Field(default=None, alias="Kamer")
+    kamer: CoercedStr | None = Field(default=None, alias="Kamer")
     voorhang: str | None = Field(default=None, alias="Voorhang")
     termijn: datetime | None = Field(default=None, alias="Termijn")
     vergaderjaar: str | None = Field(default=None, alias="Vergaderjaar")
@@ -80,7 +80,7 @@ class Toezegging(EntityBase):
     """OData entity type ``Toezegging``."""
 
     id: UUID = Field(alias="Id")
-    aanmaakdatum: datetime = Field(alias="Aanmaakdatum")
+    aanmaakdatum: datetime | None = Field(default=None, alias="Aanmaakdatum")
     nummer: str | None = Field(default=None, alias="Nummer")
     activiteit_nummer: str | None = Field(default=None, alias="ActiviteitNummer")
     naam: str | None = Field(default=None, alias="Naam")
@@ -91,7 +91,7 @@ class Toezegging(EntityBase):
     titulatuur: str | None = Field(default=None, alias="Titulatuur")
     functie: str | None = Field(default=None, alias="Functie")
     status: str | None = Field(default=None, alias="Status")
-    datum_nakoming: datetime = Field(alias="DatumNakoming")
+    datum_nakoming: datetime | None = Field(default=None, alias="DatumNakoming")
     ministerie: str | None = Field(default=None, alias="Ministerie")
     tekst: str | None = Field(default=None, alias="Tekst")
     verwijderd: bool | None = Field(default=None, alias="Verwijderd")
@@ -112,9 +112,9 @@ class Toezegging(EntityBase):
 class ToegezegdAan(EntityBase):
     """OData entity type ``ToegezegdAan``."""
 
-    toezegging__id: UUID = Field(alias="Toezegging_Id")
-    fractie__id: UUID = Field(alias="Fractie_Id")
-    persoon__id: UUID = Field(alias="Persoon_Id")
+    toezegging__id: UUID | None = Field(default=None, alias="Toezegging_Id")
+    fractie__id: UUID | None = Field(default=None, alias="Fractie_Id")
+    persoon__id: UUID | None = Field(default=None, alias="Persoon_Id")
     toezegging: Toezegging | None = Field(default=None, alias="Toezegging")
     fractie: Fractie | None = Field(default=None, alias="Fractie")
     persoon: Persoon | None = Field(default=None, alias="Persoon")

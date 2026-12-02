@@ -8,7 +8,7 @@ from uuid import UUID
 
 from pydantic import Field
 
-from tweedekamer.models.base import EntityBase
+from tweedekamer.models.base import CoercedStr, EntityBase
 
 if TYPE_CHECKING:
     from tweedekamer.models.activiteit import Activiteit  # noqa: F401
@@ -33,7 +33,7 @@ class Document(EntityBase):
     citeertitel: str | None = Field(default=None, alias="Citeertitel")
     alias: str | None = Field(default=None, alias="Alias")
     aanhangselnummer: str | None = Field(default=None, alias="Aanhangselnummer")
-    kamer: str | None = Field(default=None, alias="Kamer")
+    kamer: CoercedStr | None = Field(default=None, alias="Kamer")
     content_type: str | None = Field(default=None, alias="ContentType")
     content_length: int | None = Field(default=None, alias="ContentLength")
     gewijzigd_op: datetime | None = Field(default=None, alias="GewijzigdOp")
@@ -145,7 +145,7 @@ class Kamerstukdossier(EntityBase):
     toevoeging: str | None = Field(default=None, alias="Toevoeging")
     aantal_documenten: int | None = Field(default=None, alias="AantalDocumenten")
     afgesloten: bool | None = Field(default=None, alias="Afgesloten")
-    kamer: str | None = Field(default=None, alias="Kamer")
+    kamer: CoercedStr | None = Field(default=None, alias="Kamer")
     gewijzigd_op: datetime | None = Field(default=None, alias="GewijzigdOp")
     api_gewijzigd_op: datetime | None = Field(default=None, alias="ApiGewijzigdOp")
     verwijderd: bool | None = Field(default=None, alias="Verwijderd")

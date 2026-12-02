@@ -143,9 +143,10 @@ def fetch_entities(metadata_url: str) -> dict[str, dict]:
 
 
 def _is_required(prop: dict) -> bool:
-    if not prop["nullable"]:
-        return True
-    # v3 metadata uses camelCase ``id``; treat it as the key even if marked optional.
+    # Metadata Nullable=false describes values when the property is present,
+    # not whether it appears in a $select projection. Only the entity key is
+    # required so partial responses still validate.
+    # v3 metadata uses camelCase ``id``; treat it as the key even if optional.
     return (prop["name"] or "").lower() == "id"
 
 
@@ -156,6 +157,10 @@ def gen_class(name: str, entities: dict[str, dict], alias_for: str | None = None
         pname = p["name"]
         attr = to_snake(pname)
         typ = py_type(p["type"])
+        # v4 Document.Kamer is Int32; v5 is Edm.String. Coerce so a client still
+        # pointed at /OData/v4/2.0 can validate legacy numeric values.
+        if typ == "str" and pname == "Kamer":
+            typ = "CoercedStr"
         if _is_required(p):
             lines.append(f'    {attr}: {typ} = Field(alias="{pname}")')
         else:
@@ -183,9 +188,27 @@ def write_base() -> None:
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Annotated, Any
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, BeforeValidator, ConfigDict
+
+
+def _coerce_str(value: Any) -> Any:
+    """Accept numeric JSON values for Edm.String fields such as v4 Kamer."""
+    if value is None or isinstance(value, str):
+        return value
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, int):
+        return str(value)
+    if isinstance(value, float) and value.is_integer():
+        return str(int(value))
+    if isinstance(value, float):
+        return str(value)
+    return value
+
+
+CoercedStr = Annotated[str, BeforeValidator(_coerce_str)]
 
 
 class EntityBase(BaseModel):
@@ -262,6 +285,14 @@ def main(argv: list[str] | None = None) -> None:
             "from tweedekamer.models.base import EntityBase",
             "",
         ]
+        uses_coerced_str = any(
+            (p["name"] == "Kamer" and py_type(p["type"]) == "str")
+            for alias in names
+            for p in entities[resolve_type(alias, entities)]["props"]
+        )
+        if uses_coerced_str:
+            # Insert next to the EntityBase import.
+            parts[-2] = "from tweedekamer.models.base import CoercedStr, EntityBase"
         if referenced:
             parts.append("if TYPE_CHECKING:")
             for ref in sorted(referenced):

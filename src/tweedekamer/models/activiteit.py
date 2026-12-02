@@ -8,7 +8,7 @@ from uuid import UUID
 
 from pydantic import Field
 
-from tweedekamer.models.base import EntityBase
+from tweedekamer.models.base import CoercedStr, EntityBase
 
 if TYPE_CHECKING:
     from tweedekamer.models.commissie import Commissie  # noqa: F401
@@ -34,7 +34,7 @@ class Activiteit(EntityBase):
     besloten: bool | None = Field(default=None, alias="Besloten")
     status: str | None = Field(default=None, alias="Status")
     vergaderjaar: str | None = Field(default=None, alias="Vergaderjaar")
-    kamer: str | None = Field(default=None, alias="Kamer")
+    kamer: CoercedStr | None = Field(default=None, alias="Kamer")
     notitie: str | None = Field(default=None, alias="Notitie")
     voortouw_commissie_naam: str | None = Field(default=None, alias="VoortouwCommissieNaam")
     voortouw_commissie_afkorting: str | None = Field(
@@ -169,7 +169,7 @@ class Vergadering(EntityBase):
     datum: datetime | None = Field(default=None, alias="Datum")
     aanvangstijd: datetime | None = Field(default=None, alias="Aanvangstijd")
     eindtijd: datetime | None = Field(default=None, alias="Eindtijd")
-    kamer: str | None = Field(default=None, alias="Kamer")
+    kamer: CoercedStr | None = Field(default=None, alias="Kamer")
     gewijzigd_op: datetime | None = Field(default=None, alias="GewijzigdOp")
     api_gewijzigd_op: datetime | None = Field(default=None, alias="ApiGewijzigdOp")
     verwijderd: bool | None = Field(default=None, alias="Verwijderd")
