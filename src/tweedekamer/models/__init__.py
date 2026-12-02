@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from tweedekamer.models.base import EntityBase
 from tweedekamer.models.persoon import Persoon
+from tweedekamer.models.persoon import PersoonContactInformatie
 from tweedekamer.models.persoon import PersoonContactinformatie
 from tweedekamer.models.persoon import PersoonGeschenk
 from tweedekamer.models.persoon import PersoonLoopbaan
@@ -44,7 +45,8 @@ from tweedekamer.models.document import Kamerstukdossier
 
 ENTITY_MODELS: dict[str, type[EntityBase]] = {
     "Persoon": Persoon,
-    "PersoonContactinformatie": PersoonContactinformatie,
+    "PersoonContactInformatie": PersoonContactInformatie,
+    "PersoonContactinformatie": PersoonContactInformatie,
     "PersoonGeschenk": PersoonGeschenk,
     "PersoonLoopbaan": PersoonLoopbaan,
     "PersoonNevenfunctie": PersoonNevenfunctie,
@@ -92,6 +94,7 @@ __all__ = [
     "EntityBase",
     "ENTITY_MODELS",
     "Persoon",
+    "PersoonContactInformatie",
     "PersoonContactinformatie",
     "PersoonGeschenk",
     "PersoonLoopbaan",

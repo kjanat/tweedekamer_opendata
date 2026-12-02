@@ -12,7 +12,7 @@ from tweedekamer import Client, SecurityError, SyncFeedClient
 from tweedekamer._security import assert_url_allowed, parse_xml, require_entity_id
 from tweedekamer.syncfeed import parse_feed
 
-ODATA = "https://gegevensmagazijn.tweedekamer.nl/OData/v4/2.0"
+ODATA = "https://gegevensmagazijn.tweedekamer.nl/OData/v5"
 PERSON_ID = "e55ca731-e1aa-44c0-a5f3-0008c23976f7"
 
 
@@ -50,7 +50,7 @@ def test_assert_url_allowed_rejects_foreign_host():
 
 def test_assert_url_allowed_resolves_relative():
     url = assert_url_allowed(
-        "/OData/v4/2.0/Persoon?$skip=10",
+        "/OData/v5/Persoon?$skip=10",
         allowed_base=ODATA,
         purpose="test",
     )

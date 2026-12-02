@@ -8,7 +8,7 @@ from uuid import UUID
 
 from pydantic import Field
 
-from tweedekamer.models.base import EntityBase
+from tweedekamer.models.base import CoercedStr, EntityBase
 
 if TYPE_CHECKING:
     from tweedekamer.models.commissie import Commissie  # noqa: F401
@@ -34,14 +34,16 @@ class Activiteit(EntityBase):
     besloten: bool | None = Field(default=None, alias="Besloten")
     status: str | None = Field(default=None, alias="Status")
     vergaderjaar: str | None = Field(default=None, alias="Vergaderjaar")
-    kamer: str | None = Field(default=None, alias="Kamer")
-    noot: str | None = Field(default=None, alias="Noot")
-    vrs_nummer: str | None = Field(default=None, alias="VRSNummer")
-    sid_voortouw: str | None = Field(default=None, alias="SidVoortouw")
-    voortouwnaam: str | None = Field(default=None, alias="Voortouwnaam")
-    voortouwafkorting: str | None = Field(default=None, alias="Voortouwafkorting")
-    voortouwkortenaam: str | None = Field(default=None, alias="Voortouwkortenaam")
-    voortouwcommissie__id: UUID | None = Field(default=None, alias="Voortouwcommissie_Id")
+    kamer: CoercedStr | None = Field(default=None, alias="Kamer")
+    notitie: str | None = Field(default=None, alias="Notitie")
+    voortouw_commissie_naam: str | None = Field(default=None, alias="VoortouwCommissieNaam")
+    voortouw_commissie_afkorting: str | None = Field(
+        default=None, alias="VoortouwCommissieAfkorting"
+    )
+    voortouw_commissie_korte_naam: str | None = Field(
+        default=None, alias="VoortouwCommissieKorteNaam"
+    )
+    voortouw_commissie__id: UUID | None = Field(default=None, alias="VoortouwCommissie_Id")
     aanvraagdatum: datetime | None = Field(default=None, alias="Aanvraagdatum")
     datum_verzoek_eerste_verlenging: datetime | None = Field(
         default=None, alias="DatumVerzoekEersteVerlenging"
@@ -59,7 +61,7 @@ class Activiteit(EntityBase):
     gewijzigd_op: datetime | None = Field(default=None, alias="GewijzigdOp")
     api_gewijzigd_op: datetime | None = Field(default=None, alias="ApiGewijzigdOp")
     verwijderd: bool | None = Field(default=None, alias="Verwijderd")
-    voortouwcommissie: Commissie | None = Field(default=None, alias="Voortouwcommissie")
+    voortouw_commissie: Commissie | None = Field(default=None, alias="VoortouwCommissie")
     activiteit_actor: list[ActiviteitActor] | None = Field(default=None, alias="ActiviteitActor")
     agendapunt: list[Agendapunt] | None = Field(default=None, alias="Agendapunt")
     voortgezet_in: list[Activiteit] | None = Field(default=None, alias="VoortgezetIn")
@@ -77,13 +79,12 @@ class ActiviteitActor(EntityBase):
 
     id: UUID = Field(alias="Id")
     activiteit__id: UUID | None = Field(default=None, alias="Activiteit_Id")
-    actor_naam: str | None = Field(default=None, alias="ActorNaam")
-    actor_fractie: str | None = Field(default=None, alias="ActorFractie")
-    relatie: str | None = Field(default=None, alias="Relatie")
+    naam: str | None = Field(default=None, alias="Naam")
+    fractie_naam: str | None = Field(default=None, alias="FractieNaam")
+    rol: str | None = Field(default=None, alias="Rol")
     volgorde: int | None = Field(default=None, alias="Volgorde")
     functie: str | None = Field(default=None, alias="Functie")
     spreektijd: str | None = Field(default=None, alias="Spreektijd")
-    sid_actor: str | None = Field(default=None, alias="SidActor")
     persoon__id: UUID | None = Field(default=None, alias="Persoon_Id")
     fractie__id: UUID | None = Field(default=None, alias="Fractie_Id")
     commissie__id: UUID | None = Field(default=None, alias="Commissie_Id")
@@ -106,8 +107,7 @@ class Agendapunt(EntityBase):
     eindtijd: datetime | None = Field(default=None, alias="Eindtijd")
     volgorde: int | None = Field(default=None, alias="Volgorde")
     rubriek: str | None = Field(default=None, alias="Rubriek")
-    noot: str | None = Field(default=None, alias="Noot")
-    status: str | None = Field(default=None, alias="Status")
+    notitie: str | None = Field(default=None, alias="Notitie")
     gewijzigd_op: datetime | None = Field(default=None, alias="GewijzigdOp")
     api_gewijzigd_op: datetime | None = Field(default=None, alias="ApiGewijzigdOp")
     verwijderd: bool | None = Field(default=None, alias="Verwijderd")
@@ -123,14 +123,12 @@ class Besluit(EntityBase):
 
     id: UUID = Field(alias="Id")
     agendapunt__id: UUID | None = Field(default=None, alias="Agendapunt_Id")
-    stemmings_soort: str | None = Field(default=None, alias="StemmingsSoort")
-    besluit_soort: str | None = Field(default=None, alias="BesluitSoort")
+    tekst: str | None = Field(default=None, alias="Tekst")
+    soort: str | None = Field(default=None, alias="Soort")
     besluit_tekst: str | None = Field(default=None, alias="BesluitTekst")
-    opmerking: str | None = Field(default=None, alias="Opmerking")
+    notitie: str | None = Field(default=None, alias="Notitie")
     status: str | None = Field(default=None, alias="Status")
-    agendapunt_zaak_besluit_volgorde: int | None = Field(
-        default=None, alias="AgendapuntZaakBesluitVolgorde"
-    )
+    volgorde: int | None = Field(default=None, alias="Volgorde")
     gewijzigd_op: datetime | None = Field(default=None, alias="GewijzigdOp")
     api_gewijzigd_op: datetime | None = Field(default=None, alias="ApiGewijzigdOp")
     verwijderd: bool | None = Field(default=None, alias="Verwijderd")
@@ -146,11 +144,9 @@ class Stemming(EntityBase):
     besluit__id: UUID | None = Field(default=None, alias="Besluit_Id")
     soort: str | None = Field(default=None, alias="Soort")
     fractie_grootte: int | None = Field(default=None, alias="FractieGrootte")
-    actor_naam: str | None = Field(default=None, alias="ActorNaam")
-    actor_fractie: str | None = Field(default=None, alias="ActorFractie")
+    naam: str | None = Field(default=None, alias="Naam")
+    fractie_naam: str | None = Field(default=None, alias="FractieNaam")
     vergissing: bool | None = Field(default=None, alias="Vergissing")
-    sid_actor_lid: str | None = Field(default=None, alias="SidActorLid")
-    sid_actor_fractie: str | None = Field(default=None, alias="SidActorFractie")
     persoon__id: UUID | None = Field(default=None, alias="Persoon_Id")
     fractie__id: UUID | None = Field(default=None, alias="Fractie_Id")
     gewijzigd_op: datetime | None = Field(default=None, alias="GewijzigdOp")
@@ -169,11 +165,11 @@ class Vergadering(EntityBase):
     titel: str | None = Field(default=None, alias="Titel")
     zaal: str | None = Field(default=None, alias="Zaal")
     vergaderjaar: str | None = Field(default=None, alias="Vergaderjaar")
-    vergadering_nummer: int | None = Field(default=None, alias="VergaderingNummer")
+    nummer: int | None = Field(default=None, alias="Nummer")
     datum: datetime | None = Field(default=None, alias="Datum")
     aanvangstijd: datetime | None = Field(default=None, alias="Aanvangstijd")
-    sluiting: datetime | None = Field(default=None, alias="Sluiting")
-    kamer: str | None = Field(default=None, alias="Kamer")
+    eindtijd: datetime | None = Field(default=None, alias="Eindtijd")
+    kamer: CoercedStr | None = Field(default=None, alias="Kamer")
     gewijzigd_op: datetime | None = Field(default=None, alias="GewijzigdOp")
     api_gewijzigd_op: datetime | None = Field(default=None, alias="ApiGewijzigdOp")
     verwijderd: bool | None = Field(default=None, alias="Verwijderd")
@@ -200,7 +196,6 @@ class Zaal(EntityBase):
 
     id: UUID = Field(alias="Id")
     naam: str | None = Field(default=None, alias="Naam")
-    sys_code: int | None = Field(default=None, alias="SysCode")
     gewijzigd_op: datetime | None = Field(default=None, alias="GewijzigdOp")
     api_gewijzigd_op: datetime | None = Field(default=None, alias="ApiGewijzigdOp")
     verwijderd: bool | None = Field(default=None, alias="Verwijderd")
@@ -211,12 +206,8 @@ class Reservering(EntityBase):
     """OData entity type ``Reservering``."""
 
     id: UUID = Field(alias="Id")
-    nummer: str | None = Field(default=None, alias="Nummer")
-    status_code: str | None = Field(default=None, alias="StatusCode")
-    status_naam: str | None = Field(default=None, alias="StatusNaam")
     gewijzigd_op: datetime | None = Field(default=None, alias="GewijzigdOp")
     api_gewijzigd_op: datetime | None = Field(default=None, alias="ApiGewijzigdOp")
     verwijderd: bool | None = Field(default=None, alias="Verwijderd")
-    activiteit_nummer: str | None = Field(default=None, alias="ActiviteitNummer")
     activiteit: list[Activiteit] | None = Field(default=None, alias="Activiteit")
     zaal: list[Zaal] | None = Field(default=None, alias="Zaal")

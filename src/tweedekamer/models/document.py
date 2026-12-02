@@ -8,7 +8,7 @@ from uuid import UUID
 
 from pydantic import Field
 
-from tweedekamer.models.base import EntityBase
+from tweedekamer.models.base import CoercedStr, EntityBase
 
 if TYPE_CHECKING:
     from tweedekamer.models.activiteit import Activiteit  # noqa: F401
@@ -24,20 +24,16 @@ class Document(EntityBase):
 
     id: UUID = Field(alias="Id")
     soort: str | None = Field(default=None, alias="Soort")
-    document_nummer: str | None = Field(default=None, alias="DocumentNummer")
+    nummer: str | None = Field(default=None, alias="Nummer")
     titel: str | None = Field(default=None, alias="Titel")
     onderwerp: str | None = Field(default=None, alias="Onderwerp")
     datum: datetime | None = Field(default=None, alias="Datum")
     vergaderjaar: str | None = Field(default=None, alias="Vergaderjaar")
-    kamer: int | None = Field(default=None, alias="Kamer")
-    volgnummer: int | None = Field(default=None, alias="Volgnummer")
+    ondernummer: int | None = Field(default=None, alias="Ondernummer")
     citeertitel: str | None = Field(default=None, alias="Citeertitel")
     alias: str | None = Field(default=None, alias="Alias")
-    datum_registratie: datetime | None = Field(default=None, alias="DatumRegistratie")
-    datum_ontvangst: datetime | None = Field(default=None, alias="DatumOntvangst")
     aanhangselnummer: str | None = Field(default=None, alias="Aanhangselnummer")
-    kenmerk_afzender: str | None = Field(default=None, alias="KenmerkAfzender")
-    organisatie: str | None = Field(default=None, alias="Organisatie")
+    kamer: CoercedStr | None = Field(default=None, alias="Kamer")
     content_type: str | None = Field(default=None, alias="ContentType")
     content_length: int | None = Field(default=None, alias="ContentLength")
     gewijzigd_op: datetime | None = Field(default=None, alias="GewijzigdOp")
@@ -62,11 +58,10 @@ class DocumentActor(EntityBase):
 
     id: UUID = Field(alias="Id")
     document__id: UUID | None = Field(default=None, alias="Document_Id")
-    actor_naam: str | None = Field(default=None, alias="ActorNaam")
-    actor_fractie: str | None = Field(default=None, alias="ActorFractie")
+    naam: str | None = Field(default=None, alias="Naam")
+    fractie_naam: str | None = Field(default=None, alias="FractieNaam")
     functie: str | None = Field(default=None, alias="Functie")
-    relatie: str | None = Field(default=None, alias="Relatie")
-    sid_actor: str | None = Field(default=None, alias="SidActor")
+    rol: str | None = Field(default=None, alias="Rol")
     gewijzigd_op: datetime | None = Field(default=None, alias="GewijzigdOp")
     api_gewijzigd_op: datetime | None = Field(default=None, alias="ApiGewijzigdOp")
     verwijderd: bool | None = Field(default=None, alias="Verwijderd")
@@ -83,10 +78,9 @@ class DocumentVersie(EntityBase):
     """OData entity type ``DocumentVersie``."""
 
     id: UUID = Field(alias="Id")
-    status: str | None = Field(default=None, alias="Status")
     versienummer: int | None = Field(default=None, alias="Versienummer")
     bestandsgrootte: int | None = Field(default=None, alias="Bestandsgrootte")
-    extensie: str | None = Field(default=None, alias="Extensie")
+    bestandsformaat: str | None = Field(default=None, alias="Bestandsformaat")
     datum: datetime | None = Field(default=None, alias="Datum")
     gewijzigd_op: datetime | None = Field(default=None, alias="GewijzigdOp")
     api_gewijzigd_op: datetime | None = Field(default=None, alias="ApiGewijzigdOp")
@@ -149,9 +143,9 @@ class Kamerstukdossier(EntityBase):
     alias: str | None = Field(default=None, alias="Alias")
     nummer: int | None = Field(default=None, alias="Nummer")
     toevoeging: str | None = Field(default=None, alias="Toevoeging")
-    hoogste_volgnummer: int | None = Field(default=None, alias="HoogsteVolgnummer")
+    aantal_documenten: int | None = Field(default=None, alias="AantalDocumenten")
     afgesloten: bool | None = Field(default=None, alias="Afgesloten")
-    kamer: str | None = Field(default=None, alias="Kamer")
+    kamer: CoercedStr | None = Field(default=None, alias="Kamer")
     gewijzigd_op: datetime | None = Field(default=None, alias="GewijzigdOp")
     api_gewijzigd_op: datetime | None = Field(default=None, alias="ApiGewijzigdOp")
     verwijderd: bool | None = Field(default=None, alias="Verwijderd")

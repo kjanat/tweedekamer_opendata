@@ -24,13 +24,10 @@ class Commissie(EntityBase):
 
     id: UUID = Field(alias="Id")
     nummer: int | None = Field(default=None, alias="Nummer")
-    soort: str | None = Field(default=None, alias="Soort")
     afkorting: str | None = Field(default=None, alias="Afkorting")
     naam_nl: str | None = Field(default=None, alias="NaamNL")
     naam_en: str | None = Field(default=None, alias="NaamEN")
-    naam_web_nl: str | None = Field(default=None, alias="NaamWebNL")
-    naam_web_en: str | None = Field(default=None, alias="NaamWebEN")
-    inhoudsopgave: str | None = Field(default=None, alias="Inhoudsopgave")
+    soort: str | None = Field(default=None, alias="Soort")
     datum_actief: datetime | None = Field(default=None, alias="DatumActief")
     datum_inactief: datetime | None = Field(default=None, alias="DatumInactief")
     gewijzigd_op: datetime | None = Field(default=None, alias="GewijzigdOp")
@@ -63,7 +60,6 @@ class CommissieZetel(EntityBase):
     """OData entity type ``CommissieZetel``."""
 
     id: UUID = Field(alias="Id")
-    gewicht: int | None = Field(default=None, alias="Gewicht")
     gewijzigd_op: datetime | None = Field(default=None, alias="GewijzigdOp")
     api_gewijzigd_op: datetime | None = Field(default=None, alias="ApiGewijzigdOp")
     verwijderd: bool | None = Field(default=None, alias="Verwijderd")

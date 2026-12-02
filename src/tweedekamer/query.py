@@ -111,7 +111,7 @@ class ODataQuery(Generic[T]):
         """Include related entities with ``$expand``.
 
         Nested options are supported as raw fragments, e.g.
-        ``expand("ZaakActor($filter=Relatie eq 'Indiener')")``.
+        ``expand("ZaakActor($filter=Rol eq 'Indiener')")``.
         """
         if not navigations:
             raise QueryError("expand() requires at least one navigation property")

@@ -9,7 +9,7 @@ Official overview: [Informatiemodel](https://opendata.tweedekamer.nl/documentati
 | Entity set | Client accessor | Model |
 | --- | --- | --- |
 | Persoon | `client.personen` | `Persoon` |
-| PersoonContactinformatie | `client.persoon_contactinformatie` | `PersoonContactinformatie` |
+| PersoonContactinformatie | `client.persoon_contactinformatie` | `PersoonContactInformatie` (alias: `PersoonContactinformatie`) |
 | PersoonGeschenk | `client.persoon_geschenken` | `PersoonGeschenk` |
 | PersoonLoopbaan | `client.persoon_loopbanen` | `PersoonLoopbaan` |
 | PersoonNevenfunctie | `client.persoon_nevenfuncties` | `PersoonNevenfunctie` |

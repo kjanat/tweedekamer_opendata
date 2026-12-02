@@ -1,10 +1,15 @@
 # OData API
 
-Base URL (v4 / data 2.0):
+Base URL (v5):
 
 ```text
-https://gegevensmagazijn.tweedekamer.nl/OData/v4/2.0
+https://gegevensmagazijn.tweedekamer.nl/OData/v5
 ```
+
+v5 is the current official service (new attribute names and a new URL). The older
+`/OData/v4/2.0` endpoint can still be used by passing it as `Client(base_url=...)`,
+but it is scheduled to be withdrawn. SyncFeed is unchanged.
+
 
 Official documentation: [OData API](https://opendata.tweedekamer.nl/documentatie/odata-api).
 
@@ -73,7 +78,7 @@ String values with quotes are escaped (`O'Reilly` → `'O''Reilly'`).
 
 ```python
 client.zaken.filter("Soort eq 'Motie'").expand(
-    "ZaakActor($filter=Relatie eq 'Indiener')"
+    "ZaakActor($filter=Rol eq 'Indiener')"
 ).top(10).all()
 ```
 

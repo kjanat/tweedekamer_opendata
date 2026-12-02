@@ -8,7 +8,7 @@ from uuid import UUID
 
 from pydantic import Field
 
-from tweedekamer.models.base import EntityBase
+from tweedekamer.models.base import CoercedStr, EntityBase
 
 if TYPE_CHECKING:
     from tweedekamer.models.activiteit import Activiteit  # noqa: F401
@@ -30,17 +30,14 @@ class Zaak(EntityBase):
     titel: str | None = Field(default=None, alias="Titel")
     citeertitel: str | None = Field(default=None, alias="Citeertitel")
     alias: str | None = Field(default=None, alias="Alias")
-    status: str | None = Field(default=None, alias="Status")
     onderwerp: str | None = Field(default=None, alias="Onderwerp")
-    gestart_op: datetime | None = Field(default=None, alias="GestartOp")
-    organisatie: str | None = Field(default=None, alias="Organisatie")
-    grondslagvoorhang: str | None = Field(default=None, alias="Grondslagvoorhang")
+    datum: datetime | None = Field(default=None, alias="Datum")
+    kamer: CoercedStr | None = Field(default=None, alias="Kamer")
+    voorhang: str | None = Field(default=None, alias="Voorhang")
     termijn: datetime | None = Field(default=None, alias="Termijn")
     vergaderjaar: str | None = Field(default=None, alias="Vergaderjaar")
-    volgnummer: int | None = Field(default=None, alias="Volgnummer")
-    huidige_behandelstatus: str | None = Field(default=None, alias="HuidigeBehandelstatus")
+    ondernummer: int | None = Field(default=None, alias="Ondernummer")
     afgedaan: bool | None = Field(default=None, alias="Afgedaan")
-    groot_project: bool | None = Field(default=None, alias="GrootProject")
     gewijzigd_op: datetime | None = Field(default=None, alias="GewijzigdOp")
     api_gewijzigd_op: datetime | None = Field(default=None, alias="ApiGewijzigdOp")
     verwijderd: bool | None = Field(default=None, alias="Verwijderd")
@@ -62,12 +59,11 @@ class ZaakActor(EntityBase):
 
     id: UUID = Field(alias="Id")
     zaak__id: UUID | None = Field(default=None, alias="Zaak_Id")
-    actor_naam: str | None = Field(default=None, alias="ActorNaam")
-    actor_fractie: str | None = Field(default=None, alias="ActorFractie")
-    actor_afkorting: str | None = Field(default=None, alias="ActorAfkorting")
+    naam: str | None = Field(default=None, alias="Naam")
+    fractie_naam: str | None = Field(default=None, alias="FractieNaam")
+    afkorting: str | None = Field(default=None, alias="Afkorting")
     functie: str | None = Field(default=None, alias="Functie")
-    relatie: str | None = Field(default=None, alias="Relatie")
-    sid_actor: str | None = Field(default=None, alias="SidActor")
+    rol: str | None = Field(default=None, alias="Rol")
     persoon__id: UUID | None = Field(default=None, alias="Persoon_Id")
     fractie__id: UUID | None = Field(default=None, alias="Fractie_Id")
     commissie__id: UUID | None = Field(default=None, alias="Commissie_Id")
@@ -102,7 +98,6 @@ class Toezegging(EntityBase):
     gewijzigd_op: datetime | None = Field(default=None, alias="GewijzigdOp")
     api_gewijzigd_op: datetime | None = Field(default=None, alias="ApiGewijzigdOp")
     tussenvoegsel: str | None = Field(default=None, alias="Tussenvoegsel")
-    notities: str | None = Field(default=None, alias="Notities")
     activiteit: list[Activiteit] | None = Field(default=None, alias="Activiteit")
     kamerbrief_nakoming: list[Document] | None = Field(default=None, alias="KamerbriefNakoming")
     toegezegd_aan: list[ToegezegdAan] | None = Field(default=None, alias="ToegezegdAan")

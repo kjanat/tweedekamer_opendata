@@ -2,9 +2,27 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Annotated, Any
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, BeforeValidator, ConfigDict
+
+
+def _coerce_str(value: Any) -> Any:
+    """Accept numeric JSON values for Edm.String fields such as v4 Kamer."""
+    if value is None or isinstance(value, str):
+        return value
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, int):
+        return str(value)
+    if isinstance(value, float) and value.is_integer():
+        return str(int(value))
+    if isinstance(value, float):
+        return str(value)
+    return value
+
+
+CoercedStr = Annotated[str, BeforeValidator(_coerce_str)]
 
 
 class EntityBase(BaseModel):

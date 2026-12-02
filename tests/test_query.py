@@ -13,7 +13,7 @@ from tweedekamer import Client, NotFoundError, QueryError
 from tweedekamer.models import Persoon
 
 PERSON_ID = "e55ca731-e1aa-44c0-a5f3-0008c23976f7"
-ODATA = "https://gegevensmagazijn.tweedekamer.nl/OData/v4/2.0"
+ODATA = "https://gegevensmagazijn.tweedekamer.nl/OData/v5"
 
 
 def _person_payload(**overrides):
@@ -166,10 +166,10 @@ def test_filter_eq_string_escape():
 def test_expand_and_order_by():
     respx.get(f"{ODATA}/Zaak").mock(return_value=httpx.Response(200, json={"value": []}))
     with Client() as client:
-        client.zaken.expand("ZaakActor").order_by("GestartOp", desc=True).top(5).all()
+        client.zaken.expand("ZaakActor").order_by("Datum", desc=True).top(5).all()
     params = respx.calls.last.request.url.params
     assert params["$expand"] == "ZaakActor"
-    assert params["$orderby"] == "GestartOp desc"
+    assert params["$orderby"] == "Datum desc"
 
 
 @respx.mock

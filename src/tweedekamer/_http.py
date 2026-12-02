@@ -8,7 +8,7 @@ import httpx
 
 from tweedekamer.exceptions import HTTPError, NotFoundError
 
-DEFAULT_ODATA_BASE = "https://gegevensmagazijn.tweedekamer.nl/OData/v4/2.0"
+DEFAULT_ODATA_BASE = "https://gegevensmagazijn.tweedekamer.nl/OData/v5"
 DEFAULT_SYNCFEED_BASE = "https://gegevensmagazijn.tweedekamer.nl/SyncFeed/2.0"
 DEFAULT_TIMEOUT = 60.0
 PAGE_SIZE = 250
