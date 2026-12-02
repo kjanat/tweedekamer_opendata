@@ -227,12 +227,11 @@ def parse_feed(xml_bytes: bytes) -> FeedPage:
         )
 
     feed_next = find_link("next")
-    if feed_next is None:
+    if feed_next is None and entries:
         # Official next links often sit on the last entry, not the feed itself.
-        for entry in reversed(entries):
-            if entry.next_link:
-                feed_next = entry.next_link
-                break
+        # Only that final entry is a continuation; a next link on an earlier
+        # entry is a stale cursor and must not override a terminal resume page.
+        feed_next = entries[-1].next_link
 
     return FeedPage(
         title=find_text("atom:title"),
